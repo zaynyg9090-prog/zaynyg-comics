@@ -30,7 +30,10 @@
   };
   var PASS = function () { return CFG.products.pass; };
   function hasPass() { return S.owned.indexOf(PASS()) >= 0; }
-  function ownsComic(c) { return !c.product || hasPass() || S.owned.indexOf(c.product) >= 0; }
+  function ownsComic(c) {
+    if (c.passOnly) return hasPass() || (!!c.product && S.owned.indexOf(c.product) >= 0);
+    return !c.product || hasPass() || S.owned.indexOf(c.product) >= 0;
+  }
   function adsRemoved() { return S.owned.length > 0; }   // Pass or any purchase removes ads
   function priceOf(id) { return S.prices[id] || CFG.fallbackPrices[id] || ''; }
   function setOwned(list) {
@@ -55,10 +58,44 @@
         { text: true, cap: 'Across the sky, the Crimson Circuit descended: robot warships come to drain Earth\'s starlight. The invasion had begun.' },
         { img: 'comics/star-clash/panel-3-starlight-hands.jpg', cap: 'But the stars had already chosen their champion. Light answered light, and Jay\'s hands ignited.' },
         { img: 'comics/star-clash/panel-4-leap.jpg', cap: 'One leap. One spark. The first clash of a war for every planet…' }
+      ] },
+    { id: 'glitch-kids-0', title: 'GLITCH KIDS #0: Portal Primer', series: 'Glitch Kids', cover: 'assets/covers/glitch-kids-0.jpg',
+      blurb: 'One toilet portal. Infinite bad decisions. The night Zay\'s Turbo Plunger 9000 first opened the portal. A free mini-comic.', free: 99, product: null,
+      note: 'Next up: GLITCH KIDS #4, "Attack of the Wi-Fi Gremlins". The gremlins are coming THROUGH.',
+      shop: 'https://zsbzba-dy.myshopify.com/collections/comics',
+      panels: [
+        { img: 'comics/glitch-kids/cover.jpg', cap: 'GLITCH KIDS #0: Portal Primer. One toilet portal. Infinite bad decisions. The night it all started: Zay\'s garage, 8:47 PM.' },
+        { img: 'comics/glitch-kids/panel-1.jpg', cap: 'Zay straps the Turbo Plunger 9000 to the toilet. Luna: "Why is it attached to the toilet." Zay: "Science."' },
+        { img: 'comics/glitch-kids/panel-2.jpg', cap: 'FWOOM! The bowl swirls into a glowing portal. Luna: "That is NOT what toilets do!" Zay, taking notes: "Noted. Update the manual."' },
+        { img: 'comics/glitch-kids/panel-3.jpg', cap: 'A tiny gremlin hand reaches out of the portal and grabs Luna\'s chips. "YOINK." Luna: "Did the toilet just steal my chips?"' },
+        { img: 'comics/glitch-kids/panel-4.jpg', cap: 'The bathroom pixelates. Wi-Fi lightning crackles. Blix barks at his own glitching tail. Zay: "I think we just invented the worst idea ever."' }
+      ] },
+    { id: 'honeybun-0', title: 'HONEYBUN #0: Sweetest Job in Town', series: 'Honeybun', cover: 'assets/covers/honeybun.jpg',
+      blurb: 'Grandma Bee\'s candy shop closes Friday. Honeybun has one week to invent the world\'s sweetest candy. A free mini-comic.', free: 99, product: null,
+      note: 'More Honeybun is on the way. Thanks for reading!',
+      shop: 'https://zsbzba-dy.myshopify.com/collections/comics',
+      panels: [
+        { img: 'comics/honeybun/cover.jpg', cap: 'HONEYBUN #0: Sweetest Job in Town. Grandma Bee\'s candy shop is closing Friday. Honeybun has one week to invent the world\'s sweetest candy.' },
+        { text: true, cap: 'FOR SALE. The sign hangs in the Sugar Shack window. Honeybun presses her nose to the glass. "Over my sprinkles," she says. Grandma Bee: "The big candy companies won." Honeybun: "Then we make something they can\'t buy."' },
+        { text: true, cap: 'OPERATION: SWEETEST JOB. Taste-test number forty-seven. Her bedroom is a candy lab: notebooks, jars, a wall chart. "Too sticky. Too bland. Too... gray." Grandma Bee: "It\'s midnight." Honeybun: "Sweetness doesn\'t sleep, Grandma."' },
+        { text: true, cap: 'SPLAT! Midnight. The mixer explodes. Candy goo coats the ceiling, the cat, and Grandma Bee\'s beehive hairdo. Honeybun, grinning through the goo: "A BEAUTIFUL glazed donut."' },
+        { text: true, cap: 'And then: gold. In Honeybun\'s goo-covered hand, a perfect glowing honeycomb candy bar, smelling like sunshine and vanilla. Grandma Bee tastes a corner. Her eyes go wide. "Oh, baby. Oh, BABY."' }
       ] }
   ];
+  /* Full comics catalog (comics/catalog.js, generated). One FREE issue per series; the rest need the Zaynyg Pass. */
+  (window.ZW_EXTRA_COMICS || []).forEach(function (x) {
+    if (COMICS.some(function (c) { return c.id === x.id; })) return;
+    COMICS.push(x);
+  });
+  COMICS.forEach(function (c) {
+    if (c.id === 'daniel') { c.series = 'Bible Heroes'; c.label = 'Bible Heroes · Full-Length Edition'; }
+    if (c.id === 'star-clash') { c.series = 'Star Clash'; c.label = 'Star Clash #0'; c.isFree = true; }
+    if (c.id === 'glitch-kids-0') { c.label = 'Glitch Kids #0'; c.isFree = true; }
+    if (c.id === 'honeybun-0') { c.label = 'Honeybun #0'; c.isFree = true; }
+  });
+  var SERIES_ORDER = [];
+  COMICS.forEach(function (c) { if (SERIES_ORDER.indexOf(c.series) < 0) SERIES_ORDER.push(c.series); });
   var SOON = [
-    { title: 'David and Goliath', series: 'Bible Heroes #2', cover: 'assets/covers/david-book.jpg' },
     { title: 'Glitch Kids', series: 'Comic series', cover: 'assets/covers/glitch-kids.jpg' },
     { title: 'North Park', series: 'Comic series', cover: 'assets/covers/north-park.jpg' },
     { title: 'Emberfall', series: 'Comic series', cover: 'assets/covers/emberfall.jpg' }
@@ -110,12 +147,19 @@
     var h = '<h2>Comics</h2><p class="sub">Family-clean stories from Zaynyg World. Tap a cover to read.</p>' +
       '<div class="hero"><img src="comics/daniel/panel-1.jpg" alt=""><div class="in"><span class="tag">BIBLE HEROES</span><h3>' + esc(d.title) + '</h3>' +
       '<p>' + esc(d.blurb) + '</p><button class="btn" data-read="daniel" type="button">📖 Read free preview</button></div></div>' +
-      '<div class="shelf-title">Read now</div><div class="grid">';
-    COMICS.forEach(function (c) {
-      var badge = !c.product ? '<span class="badge free">FREE</span>' : ownsComic(c) ? '<span class="badge free">UNLOCKED</span>' : '<span class="badge pass">FREE PREVIEW</span>';
-      h += '<button class="card" data-read="' + c.id + '" type="button">' + badge + '<img src="' + c.cover + '" alt="" loading="lazy"><div class="t"><b>' + esc(c.title) + '</b><small>' + esc(c.series) + '</small></div></button>';
+      '';
+    SERIES_ORDER.forEach(function (sn) {
+      var list = COMICS.filter(function (c) { return c.series === sn; });
+      var paid = list.filter(function (c) { return c.passOnly; }).length;
+      h += '<div class="shelf-title">' + esc(sn) + (paid ? ' <small style="font-weight:600;opacity:.75">· 1 free · ' + paid + ' with ⭐ Pass</small>' : '') + '</div><div class="grid">';
+      list.forEach(function (c) {
+        var badge = c.passOnly ? (ownsComic(c) ? '<span class="badge free">UNLOCKED</span>' : '<span class="badge pass">⭐ PASS</span>')
+          : !c.product ? '<span class="badge free">FREE</span>' : ownsComic(c) ? '<span class="badge free">UNLOCKED</span>' : '<span class="badge pass">FREE PREVIEW</span>';
+        h += '<button class="card" data-read="' + c.id + '" type="button">' + badge + '<img src="' + c.cover + '" alt="" loading="lazy"><div class="t"><b>' + esc(c.title) + '</b><small>' + esc(c.label || c.series) + '</small></div></button>';
+      });
+      h += '</div>';
     });
-    h += '</div><div class="shelf-title">Coming soon</div><div class="grid">';
+    h += '<div class="shelf-title">Coming soon</div><div class="grid">';
     SOON.forEach(function (c) {
       h += '<div class="card soon"><span class="badge soon">SOON</span><img src="' + c.cover + '" alt="" loading="lazy"><div class="t"><b>' + esc(c.title) + '</b><small>' + esc(c.series) + '</small></div></div>';
     });
@@ -163,7 +207,7 @@
     }
     h += '</div>';
     h += '<div class="shelf-title">Single comics</div>';
-    COMICS.filter(function (c) { return c.product; }).forEach(function (c) {
+    COMICS.filter(function (c) { return c.product && !c.passOnly; }).forEach(function (c) {
       h += '<div class="game-row"><img src="' + c.cover + '" alt=""><div class="t"><b>' + esc(c.title) + '</b><small>' + esc(c.note || '') + '</small></div>' +
         (ownsComic(c) ? '<span class="pill free">Unlocked</span>' : NATIVE ? '<button class="play" data-act="buy-comic" data-id="' + c.id + '" type="button">' + esc(priceOf(c.product)) + '</button>' : '') + '</div>';
     });
@@ -282,18 +326,18 @@
     $('rPrev').disabled = i === 0;
     if (i >= n) { // end card
       st.innerHTML = '<div class="lockcard"><div class="big">🙏</div><h3>To be continued…</h3><p>' + esc(c.note || 'Thanks for reading!') + '</p>' +
-        '<button class="btn block pink" data-url="' + c.shop + '" type="button">Get the book in the Zaynyg World store</button><button class="btn block alt" data-act="close-reader" type="button">Back to comics</button></div>';
+        '<button class="btn block pink" data-url="' + c.shop + '" type="button">' + (c.isFree || c.passOnly ? 'More comics in the Zaynyg World store' : 'Get the book in the Zaynyg World store') + '</button><button class="btn block alt" data-act="close-reader" type="button">Back to comics</button></div>';
       $('rNext').disabled = true; st.scrollTop = 0; return;
     }
     $('rNext').disabled = false;
     if (i >= open) { // locked page
-      var h = '<div class="lockcard"><div class="big">🔒</div><h3>Keep reading!</h3><p>You read the free preview (' + open + ' of ' + n + ' panels). Unlock the whole comic:</p>';
+      var h = '<div class="lockcard"><div class="big">🔒</div><h3>Keep reading!</h3><p>' + (c.passOnly ? 'This issue is part of the ⭐ Zaynyg Pass.' + ((COMICS.filter(function (x) { return x.series === c.series && x.isFree; })[0] || {}).title ? ' The free issue of this series is ' + esc(COMICS.filter(function (x) { return x.series === c.series && x.isFree; })[0].title) + '.' : '') : 'You read the free preview (' + open + ' of ' + n + ' panels).') + ' Unlock the whole comic:</p>';
       if (NATIVE) {
         h += '<button class="btn block col" data-act="buy-pass" type="button"><span>⭐ Zaynyg Pass · ' + esc(priceOf(PASS())) + '</span><small style="font-weight:600">every comic + every game level, no ads</small></button>';
-        h += '<button class="btn block green" data-act="buy-comic" data-id="' + c.id + '" type="button">Unlock this comic · ' + esc(priceOf(c.product)) + '</button>';
+        if (c.product && !c.passOnly) h += '<button class="btn block green" data-act="buy-comic" data-id="' + c.id + '" type="button">Unlock this comic · ' + esc(priceOf(c.product)) + '</button>';
         if (S.adsEnabled) h += '<button class="btn block alt" data-act="watch-page" type="button">▶ Watch a short video to unlock the next page</button>';
       } else {
-        h += '<a class="btn block" href="' + CFG.playUrl + '" target="_blank" rel="noopener">⭐ Get the Zaynyg Pass in the Android app</a><button class="btn block pink" data-url="' + c.shop + '" type="button">Get the book in the store</button>';
+        h += '<a class="btn block" href="' + CFG.playUrl + '" target="_blank" rel="noopener">⭐ Get the Zaynyg Pass in the Android app</a><button class="btn block pink" data-url="' + c.shop + '" type="button">' + (c.passOnly ? 'Get this digital comic in the store' : 'Get the book in the store') + '</button>';
       }
       h += '<p class="fine">' + esc(c.note || '') + '</p></div>';
       st.innerHTML = h; $('rNext').disabled = true; st.scrollTop = 0; return;

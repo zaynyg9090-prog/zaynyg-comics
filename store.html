@@ -20,6 +20,7 @@
     <a href="library.html">Library</a>
     <a href="faith.html">✝️ Faith</a>
     <a href="reader.html">Read Free</a>
+    <a href="all-comics.html">All Comics</a>
     <a href="store.html" class="active">Store</a>
     <a href="https://zaynyg-world-dynasty.pages.dev">Blog</a>
   </div>
@@ -99,7 +100,9 @@ box.innerHTML = window.ZAYNYG_ISSUES.map((it,idx)=>`
       <h3>${it.series} <span style="color:var(--muted);font-weight:600">— ${it.issue}</span></h3>
       <div class="meta">${it.note}</div>
       <span class="price ${it.price===0?'free':''}">${it.price===0?'FREE':'$'+it.price.toFixed(2)}</span>
-      ${it.cta==='read'
+      ${it.cta==='shop'
+        ? `<a class="btn btn-gold" href="${it.href}">Buy in Store — $${it.price.toFixed(2)}</a>`
+        : it.cta==='read'
         ? `<a class="btn btn-gold" href="${it.href||'reader.html'}">Read Now</a>`
         : (payFor(it)
           ? `<a class="btn btn-gold" href="${payFor(it).payLink}">Buy Issue — $${it.price.toFixed(2)}</a>`

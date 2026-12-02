@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Comics — Zaynyg World Comics</title>
+<meta name="description" content="Every Zaynyg World comic, by series. Issue #1 (or #0) of every series is free.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.ico">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#050508">
+<style>.series-group{margin:2.5rem 0}.series-group h2{font-family:'Bangers',cursive;letter-spacing:.04em;font-size:1.8rem;margin-bottom:.8rem}</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap nav-inner">
+  <a class="brand" href="index.html"><span class="zap">⚡</span> ZAYNYG WORLD COMICS</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="all-comics.html" class="active">All Comics</a>
+    <a href="faith.html">✝️ Faith</a>
+    <a href="store.html">Store</a>
+  </div>
+</div></nav>
+<main class="wrap" style="padding:28px 0 60px">
+  <h1 class="display">ALL COMICS</h1>
+  <p style="color:var(--muted)">One free issue in every series. The rest are in the <a href="https://zsbzba-dy.myshopify.com/collections/comics" style="color:var(--gold)">Zaynyg World store</a> or unlocked with the ⭐ Zaynyg Pass in the Android app.</p>
+  <div id="shelves"></div>
+  <h2 style="margin-top:2rem">More free comics</h2>
+  <div class="shelf">
+    <a class="card" href="play/index.html"><span class="badge">FREE #0</span><img src="play/assets/covers/glitch-kids-0.jpg" alt="Glitch Kids #0" loading="lazy"><div class="card-body"><h3>Glitch Kids #0</h3><div class="card-meta">Read in the web app</div></div></a>
+    <a class="card" href="play/index.html"><span class="badge">FREE #0</span><img src="play/assets/covers/honeybun.jpg" alt="Honeybun #0" loading="lazy"><div class="card-body"><h3>Honeybun #0</h3><div class="card-meta">Read in the web app</div></div></a>
+    <a class="card" href="play/index.html"><span class="badge">FREE #0</span><img src="play/assets/covers/star-clash.jpg" alt="Star Clash #0" loading="lazy"><div class="card-body"><h3>Star Clash #0</h3><div class="card-meta">Read in the web app</div></div></a>
+  </div>
+</main>
+<script src="play/comics/catalog.js"></script>
+<script>
+var CAT = window.ZW_EXTRA_COMICS || [], order = [];
+CAT.forEach(function(c){ if (order.indexOf(c.series) < 0) order.push(c.series); });
+document.getElementById('shelves').innerHTML = order.map(function(sn){
+  var list = CAT.filter(function(c){return c.series===sn;});
+  return '<div class="series-group"><h2>' + sn + '</h2><div class="shelf">' + list.map(function(c){
+    return '<a class="card" href="comic-reader.html?c=' + c.id + '"><span class="badge">' + (c.isFree ? 'FREE' : '⭐ PAID') + '</span><img src="play/' + c.cover + '" alt="' + c.title + ' cover" loading="lazy"><div class="card-body"><h3>' + c.title + '</h3><div class="card-meta">' + c.label + (c.isFree ? ' · Read free →' : ' · Page 1 free →') + '</div></div></a>';
+  }).join('') + '</div></div>';
+}).join('');
+</script>
+</body>
+</html>

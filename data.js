@@ -323,3 +323,48 @@ window.FAITH_CAPTIONS["daniel-comic-preview"] = [
  "<b style=\"color:var(--gold)\">The Lions&#x27; Den</b><br><b>King Darius:</b> “There must be some way out of this.”<br><b>First ruler:</b> “O king, you know that no law you sign can ever be changed.”",
  "<b>King Darius:</b> “Daniel, may your God, whom you pray to every day, rescue you.”<br><b>Daniel:</b> “Do not worry, O king. My God is with me.”"
 ];
+
+/* ADDED 2026-12-02: ONE FREE COMIC PER SERIES (Jose's rule). Every other issue is paid:
+   read page 1 here, then buy the digital comic in the Zaynyg World store or unlock it with the
+   Zaynyg Pass in the Android app. Full catalog + pages: play/comics/catalog.js (comic-reader.html). */
+(function () {
+  var SHOP = 'https://zsbzba-dy.myshopify.com/products/';
+  /* faith-site id -> catalog id (play/comics/catalog.js) */
+  window.ZW_FAITH_TO_CATALOG = {
+    "daniel": "bh-daniel", "david": "bh-david", "jonah": "bh-jonah", "noah": "bh-noah", "jesus-future": "bh-jesus-future",
+    "jesus-boxing-school": "ja-boxing", "jesus-karate-school": "ja-karate", "jesus-north-pole": "ja-north-pole",
+    "jesus-demon-world": "ja-demon-world", "jesus-galaxy": "ja-galaxy", "jesus-wedding": "lh-wedding", "ruth-boaz": "lh-ruth-boaz",
+    "super-jesus": "ja-super-jesus", "jesus-hell-war": "ja-hell-war", "jesus-learns-to-drive": "ja-learns-to-drive",
+    "jesus-tesla": "ja-tesla", "jesus-credit-card": "ja-credit-card", "baby-jesus": "lj-baby-jesus",
+    "jesus-the-boy": "lj-jesus-the-boy", "jesus-young-man": "lj-young-man", "jesus-life-in-heaven": "lh-life-in-heaven"
+  };
+  var FREE = { "daniel": 1, "jesus-boxing-school": 1, "jesus-wedding": 1, "baby-jesus": 1 };
+  var NEW = [
+    ["super-jesus", "Jesus Adventures Vol. 6", "Super Jesus", "The sky is broken. The kids pray. Jesus answers with ALL His power."],
+    ["jesus-hell-war", "Jesus Adventures Vol. 7", "Jesus and the Hell War", "The saga finale: the war breaks on kindness, and the demons choose grace."],
+    ["jesus-learns-to-drive", "Jesus Adventures Vol. 8", "Jesus Learns to Drive", "Buckle up for a funny, faith-filled ride."],
+    ["jesus-tesla", "Jesus Adventures Vol. 9", "Jesus Learns to Drive a Tesla", "A self-driving car meets the One who steers everything."],
+    ["jesus-credit-card", "Jesus Adventures Vol. 10", "Jesus Gets a Credit Card", "A funny lesson about money, giving and what really matters."],
+    ["baby-jesus", "Life of Jesus Vol. 1", "Baby Jesus Learns Everything", "The smallest King the world had ever known, learning everything one step at a time."],
+    ["jesus-the-boy", "Life of Jesus Vol. 2", "Jesus the Boy", "Growing up in Nazareth, in wisdom and in favor with God."],
+    ["jesus-young-man", "Life of Jesus Vol. 3", "Jesus the Young Man", "The carpenter from Nazareth gets ready for the mission of all time."],
+    ["jesus-life-in-heaven", "Love & Heaven Vol. 3", "Jesus's Life in Heaven", "Heaven throws the greatest welcome-home celebration ever."]
+  ];
+  NEW.forEach(function (n) {
+    if (window.FAITH_SERIES.some(function (s) { return s.id === n[0]; })) return;
+    var cid = window.ZW_FAITH_TO_CATALOG[n[0]];
+    window.FAITH_SERIES.push({ id: n[0], vol: n[1], title: n[2], tagline: n[3], genre: "Faith", audience: "All Ages",
+      cover: "play/comics/" + cid + "/cover.jpg", panels: 6, status: "new", badge: "NEW", blurb: n[3] });
+  });
+  window.FAITH_SERIES.forEach(function (s) {
+    if (!window.ZW_FAITH_TO_CATALOG[s.id]) return;            // daniel-comic-preview keeps its own preview reader
+    if (FREE[s.id]) { s.badge = "FREE #1"; delete s.price; s.status = "new"; if (!s.panels) s.panels = 6; }
+    else { s.price = 2.03; s.badge = "⭐ PAID"; s.status = "new"; s.shopUrl = SHOP + "kingdom-comics-" + s.title.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-digital-comic-pdf"; }
+  });
+  /* store page: new non-faith issues */
+  window.ZAYNYG_ISSUES.push(
+    { series: "Zaynygverse Crossroads", issue: "NMCF Crossroads #1 — Ninety-Nine Yards", price: 0, cover: "play/comics/xr-nmcf-1/cover.jpg", note: "FREE 24-page issue. The free issue of the Crossroads line.", cta: "read", href: "comic-reader.html?c=xr-nmcf-1" },
+    { series: "Zaynygverse Crossroads", issue: "Micro Metamorphosis Machines Crossroads #1 — A Hundred Pockets", price: 3.05, cover: "play/comics/xr-mmm-1/cover.jpg", note: "Full 24-page issue. Digital comic PDF in the Zaynyg World store.", cta: "shop", href: SHOP + "micro-metamorphosis-machines-crossroads-1-a-hundred-pockets-digital-comic-pdf" },
+    { series: "Ghetto Gnomes", issue: "The Comic — Block Heroes!", price: 4.07, cover: "play/comics/gg-comic/cover.jpg", note: "Full 20-page comic. Digital comic PDF in the Zaynyg World store.", cta: "shop", href: SHOP + "ghetto-gnomes-the-comic" }
+  );
+})();

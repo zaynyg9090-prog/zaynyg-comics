@@ -91,6 +91,8 @@
 <script>
 const params = new URLSearchParams(location.search);
 const sid = params.get('s');
+/* 2026-12-02: one free issue per series. Catalog comics open in comic-reader.html (free = whole issue, paid = page 1 + store/Pass). */
+if (window.ZW_FAITH_TO_CATALOG && window.ZW_FAITH_TO_CATALOG[sid]) { location.replace('comic-reader.html?c=' + window.ZW_FAITH_TO_CATALOG[sid]); }
 const series = (window.FAITH_SERIES||[]).find(x=>x.id===sid);
 const captions = (window.FAITH_CAPTIONS||{})[sid] || [];
 const stage = document.getElementById('stage');

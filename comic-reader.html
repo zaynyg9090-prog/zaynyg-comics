@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comic Reader — Zaynyg World Comics</title>
+<meta name="description" content="Read Zaynyg World comics. One free issue in every series.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.ico">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#050508">
+<style>
+.cr{max-width:760px;margin:0 auto;padding:20px}
+.cr .meta{color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
+.cr h1{margin:.2em 0 .6em;font-size:1.7rem;line-height:1.2}
+.cr .pc{background:#14141f;border:1px solid #2a2a44;border-radius:16px;overflow:hidden}
+.cr .pc img{display:block;width:100%;height:auto;cursor:pointer}
+.cr .cap{padding:14px 16px;line-height:1.6;color:#e8e8f0}
+.cr .cap .n{display:block;color:var(--muted);font-size:.8rem;margin-bottom:4px}
+.cr .nav2{display:flex;justify-content:space-between;align-items:center;margin:14px 0}
+.cr .lock{text-align:center;padding:34px 22px}
+.cr .lock .big{font-size:3rem}
+.cr .lock .btn{display:flex;justify-content:center;margin:10px auto;max-width:420px}
+.cr .badge-free{display:inline-block;background:#0f3a22;color:#a7f3d0;border:1px solid #2dd4bf;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.8rem}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap nav-inner">
+  <a class="brand" href="index.html"><span class="zap">⚡</span> ZAYNYG WORLD COMICS</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="all-comics.html">All Comics</a>
+    <a href="faith.html">✝️ Faith</a>
+    <a href="store.html">Store</a>
+  </div>
+</div></nav>
+<div class="cr">
+  <div class="meta" id="meta"></div>
+  <h1 id="title">Loading…</h1>
+  <div id="stage"></div>
+  <div class="nav2"><button class="btn btn-ghost" id="prev">← Back</button><span id="count"></span><button class="btn btn-gold" id="next">Next →</button></div>
+</div>
+<script src="play/comics/catalog.js"></script>
+<script>
+(function(){
+  var CAT = window.ZW_EXTRA_COMICS || [];
+  var id = new URLSearchParams(location.search).get('c');
+  var c = CAT.filter(function(x){return x.id===id;})[0];
+  var stage = document.getElementById('stage'), prev = document.getElementById('prev'), next = document.getElementById('next'), count = document.getElementById('count');
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.zaynygworld.app';
+  if (!c) { document.getElementById('title').textContent = 'Comic not found'; stage.innerHTML = '<p><a class="btn btn-gold" href="all-comics.html">See all comics</a></p>'; prev.style.visibility = next.style.visibility = 'hidden'; return; }
+  document.title = c.title + ' — Zaynyg World Comics';
+  document.getElementById('meta').innerHTML = c.label + (c.isFree ? ' &nbsp;<span class="badge-free">FREE ISSUE</span>' : ' &nbsp;· ⭐ PAID');
+  document.getElementById('title').textContent = c.title;
+  var n = c.panels.length, open = c.isFree ? n : 1, i = 0;
+  var freeOne = CAT.filter(function(x){return x.series===c.series && x.isFree;})[0];
+  function draw(){
+    count.textContent = Math.min(i+1,n) + ' / ' + n;
+    prev.style.visibility = i===0 ? 'hidden' : 'visible';
+    if (i >= open && !c.isFree) {
+      stage.innerHTML = '<div class="pc lock"><div class="big">🔒</div><h2>Keep reading!</h2><p>This issue is paid. Get the full digital comic in the Zaynyg World store, or unlock every comic with the ⭐ Zaynyg Pass in the Android app.</p>' +
+        '<a class="btn btn-gold" href="' + c.shop + '">Get the full comic in the store</a>' +
+        '<a class="btn btn-ghost" href="' + PLAY + '" target="_blank" rel="noopener">⭐ Zaynyg Pass in the Android app</a>' +
+        (freeOne && freeOne.id !== c.id ? '<a class="btn btn-ghost" href="comic-reader.html?c=' + freeOne.id + '">Read the free issue: ' + freeOne.title + '</a>' : '') + '</div>';
+      next.style.visibility = 'hidden'; return;
+    }
+    if (i >= n) {
+      stage.innerHTML = '<div class="pc lock"><div class="big">🙏</div><h2>Thanks for reading!</h2><p>More ' + c.series + ' comics are waiting.</p><a class="btn btn-gold" href="all-comics.html">More comics</a><a class="btn btn-ghost" href="https://zsbzba-dy.myshopify.com/collections/comics">Comics in the store</a></div>';
+      next.style.visibility = 'hidden'; count.textContent = 'Done'; return;
+    }
+    next.style.visibility = 'visible'; next.textContent = i===n-1 ? 'Finish →' : 'Next →';
+    var p = c.panels[i];
+    stage.innerHTML = '<div class="pc"><img src="play/' + p.img + '" alt="' + c.title + ' page ' + (i+1) + '"><div class="cap"><span class="n">' + (i+1) + ' of ' + n + '</span>' + p.cap + '</div></div>';
+    stage.querySelector('img').onclick = function(){ i++; draw(); window.scrollTo(0,0); };
+  }
+  prev.onclick = function(){ if (i>0){ i--; draw(); } };
+  next.onclick = function(){ i++; draw(); window.scrollTo(0,0); };
+  draw();
+})();
+</script>
+</body>
+</html>
